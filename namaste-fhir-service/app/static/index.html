@@ -12,39 +12,39 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
     rel="stylesheet">
   <style>
-    /* ===== DESIGN TOKENS — 2 light + 1 dark ===== */
+    /* ===== DESIGN TOKENS — Clean Light Green / Mint theme ===== */
     :root {
-      /* Dark anchor */
-      --dark: #0D1117;
-      --dark-2: #161B22;
-      --dark-3: #21262D;
-      --dark-4: #30363D;
-      --dark-5: #484F58;
+      /* Base light backgrounds */
+      --dark: #f2faf5;
+      --dark-2: #ffffff;
+      --dark-3: #e8f5ee;
+      --dark-4: #c8e6d5;
+      --dark-5: #a8d6bd;
 
-      /* Light 1 — Saffron / amber */
-      --amber: #F59E0B;
-      --amber-dim: #D97706;
-      --amber-glow: rgba(245, 158, 11, 0.18);
-      --amber-soft: rgba(245, 158, 11, 0.08);
+      /* Primary — Fresh Forest Green */
+      --amber: #059669;
+      --amber-dim: #047857;
+      --amber-glow: rgba(5, 150, 105, 0.20);
+      --amber-soft: rgba(5, 150, 105, 0.10);
 
-      /* Light 2 — Emerald / teal */
-      --teal: #10B981;
+      /* Secondary — Vibrant Mint */
+      --teal: #10b981;
       --teal-dim: #059669;
-      --teal-glow: rgba(16, 185, 129, 0.18);
-      --teal-soft: rgba(16, 185, 129, 0.08);
+      --teal-glow: rgba(16, 185, 129, 0.20);
+      --teal-soft: rgba(16, 185, 129, 0.10);
 
-      /* Utility */
-      --text: #E6EDF3;
-      --muted: #8B949E;
-      --subtle: #484F58;
-      --red: #F85149;
-      --red-soft: rgba(248, 81, 73, 0.12);
-      --warn: #E3B341;
-      --warn-soft: rgba(227, 179, 65, 0.12);
+      /* High-contrast typography */
+      --text: #0b2519;
+      --muted: #2f5945;
+      --subtle: #57806c;
+      --red: #dc2626;
+      --red-soft: rgba(220, 38, 38, 0.10);
+      --warn: #d97706;
+      --warn-soft: rgba(217, 119, 6, 0.10);
 
-      /* Glass */
-      --glass-bg: rgba(22, 27, 34, 0.8);
-      --glass-border: rgba(48, 54, 61, 0.7);
+      /* Glass & Cards */
+      --glass-bg: rgba(255, 255, 255, 0.92);
+      --glass-border: #c8e6d5;
     }
 
     *,
@@ -67,13 +67,13 @@
       overflow-x: hidden;
     }
 
-    /* ===== ANIMATED BACKGROUND ===== */
+    /* ===== ANIMATED LIGHT BACKGROUND ===== */
     body::before {
       content: '';
       position: fixed;
       inset: 0;
       background:
-        radial-gradient(ellipse 80% 50% at 20% 10%, rgba(245, 158, 11, 0.06) 0%, transparent 60%),
+        radial-gradient(ellipse 80% 50% at 20% 10%, rgba(5, 150, 105, 0.08) 0%, transparent 60%),
         radial-gradient(ellipse 60% 40% at 80% 80%, rgba(16, 185, 129, 0.06) 0%, transparent 60%);
       pointer-events: none;
       z-index: 0;
@@ -194,7 +194,7 @@
     .nav-badge {
       margin-left: auto;
       background: var(--amber);
-      color: var(--dark);
+      color: #ffffff;
       font-size: 10px;
       font-weight: 700;
       padding: 1px 6px;
@@ -246,7 +246,7 @@
     .btn-token {
       width: 100%;
       background: linear-gradient(135deg, var(--amber), var(--amber-dim));
-      color: var(--dark);
+      color: #ffffff;
       border: none;
       padding: 8px;
       border-radius: 8px;
@@ -337,17 +337,19 @@
     /* ===== CARDS ===== */
     .card {
       background: var(--dark-2);
-      border: 1px solid var(--dark-3);
+      border: 1px solid var(--dark-4);
       border-radius: 14px;
       padding: 22px;
       margin-bottom: 20px;
       position: relative;
       overflow: hidden;
-      transition: border-color 0.2s;
+      box-shadow: 0 4px 16px rgba(5, 40, 25, 0.04);
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
 
     .card:hover {
-      border-color: var(--dark-4);
+      border-color: var(--dark-5);
+      box-shadow: 0 6px 24px rgba(5, 40, 25, 0.08);
     }
 
     .card-header {
@@ -487,7 +489,7 @@
 
     .btn-primary {
       background: linear-gradient(135deg, var(--amber), var(--amber-dim));
-      color: var(--dark);
+      color: #ffffff;
     }
 
     .btn-secondary {
@@ -502,7 +504,7 @@
 
     .btn-success {
       background: linear-gradient(135deg, var(--teal), var(--teal-dim));
-      color: var(--dark);
+      color: #ffffff;
     }
 
     .btn-danger {
@@ -690,7 +692,7 @@
     /* ===== STAT CARDS (dashboard) ===== */
     .stat-card {
       background: var(--dark-2);
-      border: 1px solid var(--dark-3);
+      border: 1px solid var(--dark-4);
       border-radius: 14px;
       padding: 22px;
       display: flex;
@@ -698,6 +700,7 @@
       gap: 8px;
       position: relative;
       overflow: hidden;
+      box-shadow: 0 4px 16px rgba(5, 40, 25, 0.04);
       transition: all 0.3s;
     }
 
@@ -723,9 +726,9 @@
     }
 
     .stat-card:hover {
-      border-color: var(--dark-4);
+      border-color: var(--dark-5);
       transform: translateY(-2px);
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 8px 24px rgba(5, 40, 25, 0.10);
     }
 
     .stat-icon {
@@ -738,6 +741,7 @@
       font-weight: 800;
       letter-spacing: -0.04em;
       line-height: 1;
+      color: var(--amber);
     }
 
     .stat-label {
@@ -754,8 +758,8 @@
 
     /* ===== SAFETY WARNING ===== */
     .safety-card {
-      background: rgba(227, 179, 65, 0.06);
-      border: 1px solid rgba(227, 179, 65, 0.25);
+      background: rgba(217, 119, 6, 0.08);
+      border: 1px solid rgba(217, 119, 6, 0.30);
       border-radius: 10px;
       padding: 14px 16px;
       margin-bottom: 10px;
@@ -809,13 +813,13 @@
 
     /* ===== FHIR JSON VIEWER ===== */
     .json-panel {
-      background: #0A0C10;
-      border: 1px solid var(--dark-3);
+      background: #0d281a;
+      border: 1px solid var(--dark-4);
       border-radius: 10px;
       padding: 16px;
       font-family: 'JetBrains Mono', monospace;
       font-size: 11.5px;
-      color: #A9D0FF;
+      color: #7ee8b6;
       overflow-x: auto;
       line-height: 1.7;
       white-space: pre;
