@@ -1,0 +1,116 @@
+{
+  "resourceType": "ConceptMap",
+  "id": "namaste-to-icd11-biomedicine",
+  "url": "https://ayush.gov.in/fhir/ConceptMap/namaste-to-icd11-biomedicine",
+  "version": "2026.1",
+  "name": "namaste_to_icd11_biomedicine",
+  "status": "active",
+  "date": "2026-08-15",
+  "publisher": "Ministry of Ayush, Government of India",
+  "sourceUri": "https://ayush.gov.in/fhir/CodeSystem/namaste",
+  "targetUri": "http://id.who.int/icd/release/11/mms",
+  "group": [
+    {
+      "source": "https://ayush.gov.in/fhir/CodeSystem/namaste",
+      "target": "http://id.who.int/icd/release/11/mms",
+      "element": [
+        {
+          "code": "AAA-1.1",
+          "display": "Amlapitta",
+          "target": [
+            {
+              "code": "DA42",
+              "display": "Gastro-oesophageal reflux disease",
+              "equivalence": "relatedto",
+              "comment": "Dual-coded per WHO ICD-11 TM2 double-coding guidance"
+            }
+          ]
+        },
+        {
+          "code": "AAA-2.3",
+          "display": "Grahani",
+          "target": [
+            {
+              "code": "DD91",
+              "display": "Irritable bowel syndrome",
+              "equivalence": "relatedto",
+              "comment": "Dual-coded per WHO ICD-11 TM2 double-coding guidance"
+            }
+          ]
+        },
+        {
+          "code": "AAA-3.7",
+          "display": "Kasa",
+          "target": [
+            {
+              "code": "CA08",
+              "display": "Cough",
+              "equivalence": "relatedto",
+              "comment": "Dual-coded per WHO ICD-11 TM2 double-coding guidance"
+            }
+          ]
+        },
+        {
+          "code": "AAA-4.2",
+          "display": "Prameha",
+          "target": [
+            {
+              "code": "5A11",
+              "display": "Type 2 diabetes mellitus",
+              "equivalence": "relatedto",
+              "comment": "Dual-coded per WHO ICD-11 TM2 double-coding guidance"
+            }
+          ]
+        },
+        {
+          "code": "SID-1.4",
+          "display": "Vatha Suronitham",
+          "target": [
+            {
+              "code": "FA20",
+              "display": "Gout",
+              "equivalence": "relatedto",
+              "comment": "Dual-coded per WHO ICD-11 TM2 double-coding guidance"
+            }
+          ]
+        },
+        {
+          "code": "SID-2.9",
+          "display": "Iraippu",
+          "target": [
+            {
+              "code": "CA23",
+              "display": "Asthma",
+              "equivalence": "relatedto",
+              "comment": "Dual-coded per WHO ICD-11 TM2 double-coding guidance"
+            }
+          ]
+        },
+        {
+          "code": "UNA-1.2",
+          "display": "Nazla",
+          "target": [
+            {
+              "code": "CA00",
+              "display": "Acute nasopharyngitis (common cold)",
+              "equivalence": "relatedto",
+              "comment": "Dual-coded per WHO ICD-11 TM2 double-coding guidance"
+            }
+          ]
+        },
+        {
+          "code": "UNA-2.5",
+          "display": "Waja-ul-Mafasil",
+          "target": [
+            {
+              "code": "FA25",
+              "display": "Arthritis, unspecified",
+              "equivalence": "relatedto",
+              "comment": "Dual-coded per WHO ICD-11 TM2 double-coding guidance"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

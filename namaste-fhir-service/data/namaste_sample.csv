@@ -1,0 +1,9 @@
+NAMC_CODE,NAMC_TERM,NAMC_TERM_DIACRITICAL,SYSTEM,SHORT_DEFINITION,WHO_AYURVEDA_TERM_CODE,ICD11_TM2_CODE,ICD11_TM2_TITLE,ICD11_BIOMED_CODE,ICD11_BIOMED_TITLE
+AAA-1.1,Amlapitta,Āmlapitta,Ayurveda,Acid dyspepsia / hyperacidity disorder of Pittaja origin,WHO-AY-0231,TM2-DA90,Digestive fire disorder (Ayurveda),DA42,Gastro-oesophageal reflux disease
+AAA-2.3,Grahani,Grahaṇī,Ayurveda,Disorder of digestive fire / malabsorption syndrome,WHO-AY-0187,TM2-DA91,Grahani pattern - digestive disharmony,DD91,Irritable bowel syndrome
+AAA-3.7,Kasa,Kāsa,Ayurveda,Cough disorder,WHO-AY-0055,TM2-CA02,Kapha-vata cough pattern,CA08,Cough
+AAA-4.2,Prameha,Prameha,Ayurveda,Urinary/metabolic disorder group including diabetes,WHO-AY-0410,TM2-5A12,Prameha - urinary disorder pattern,5A11,Type 2 diabetes mellitus
+SID-1.4,Vatha Suronitham,Vātha Sūroṇitham,Siddha,Gouty arthritis type disorder,WHO-SID-0092,TM2-FA20,Vatha joint disorder pattern,FA20,Gout
+SID-2.9,Iraippu,Iraippu,Siddha,Respiratory distress / asthma-type disorder,WHO-SID-0114,TM2-CA23,Vali-azhal respiratory pattern,CA23,Asthma
+UNA-1.2,Nazla,Nazla,Unani,Catarrh / common cold syndrome,WHO-UNA-0033,TM2-CA03,Balgami nazla pattern,CA00,Acute nasopharyngitis (common cold)
+UNA-2.5,Waja-ul-Mafasil,Wajaʿ al-Mafāṣil,Unani,Joint pain disorder,WHO-UNA-0077,TM2-FA21,Su-e-mizaj joint pattern,FA25,"Arthritis, unspecified"

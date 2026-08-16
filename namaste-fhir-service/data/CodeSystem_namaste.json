@@ -1,0 +1,293 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "namaste",
+  "url": "https://ayush.gov.in/fhir/CodeSystem/namaste",
+  "version": "2026.1",
+  "name": "NAMASTE",
+  "title": "National AYUSH Morbidity & Standardized Terminologies Electronic (NAMASTE)",
+  "status": "active",
+  "experimental": false,
+  "date": "2026-08-15",
+  "publisher": "Ministry of Ayush, Government of India",
+  "caseSensitive": true,
+  "content": "complete",
+  "count": 8,
+  "property": [
+    {
+      "code": "system",
+      "type": "string",
+      "description": "Ayurveda | Siddha | Unani"
+    },
+    {
+      "code": "who-ayurveda-code",
+      "type": "code",
+      "description": "Linked WHO Standardised Ayurveda Terminology code"
+    }
+  ],
+  "concept": [
+    {
+      "code": "AAA-1.1",
+      "display": "Amlapitta",
+      "definition": "Acid dyspepsia / hyperacidity disorder of Pittaja origin",
+      "designation": [
+        {
+          "language": "sa",
+          "use": {
+            "system": "http://terminology.hl7.org/CodeSystem/designation-usage",
+            "code": "display"
+          },
+          "value": "\u0100mlapitta"
+        },
+        {
+          "language": "en",
+          "use": {
+            "system": "http://terminology.hl7.org/CodeSystem/designation-usage",
+            "code": "alias"
+          },
+          "value": "WHO-AY-0231"
+        }
+      ],
+      "property": [
+        {
+          "code": "system",
+          "valueString": "Ayurveda"
+        },
+        {
+          "code": "who-ayurveda-code",
+          "valueCode": "WHO-AY-0231"
+        }
+      ]
+    },
+    {
+      "code": "AAA-2.3",
+      "display": "Grahani",
+      "definition": "Disorder of digestive fire / malabsorption syndrome",
+      "designation": [
+        {
+          "language": "sa",
+          "use": {
+            "system": "http://terminology.hl7.org/CodeSystem/designation-usage",
+            "code": "display"
+          },
+          "value": "Graha\u1e47\u012b"
+        },
+        {
+          "language": "en",
+          "use": {
+            "system": "http://terminology.hl7.org/CodeSystem/designation-usage",
+            "code": "alias"
+          },
+          "value": "WHO-AY-0187"
+        }
+      ],
+      "property": [
+        {
+          "code": "system",
+          "valueString": "Ayurveda"
+        },
+        {
+          "code": "who-ayurveda-code",
+          "valueCode": "WHO-AY-0187"
+        }
+      ]
+    },
+    {
+      "code": "AAA-3.7",
+      "display": "Kasa",
+      "definition": "Cough disorder",
+      "designation": [
+        {
+          "language": "sa",
+          "use": {
+            "system": "http://terminology.hl7.org/CodeSystem/designation-usage",
+            "code": "display"
+          },
+          "value": "K\u0101sa"
+        },
+        {
+          "language": "en",
+          "use": {
+            "system": "http://terminology.hl7.org/CodeSystem/designation-usage",
+            "code": "alias"
+          },
+          "value": "WHO-AY-0055"
+        }
+      ],
+      "property": [
+        {
+          "code": "system",
+          "valueString": "Ayurveda"
+        },
+        {
+          "code": "who-ayurveda-code",
+          "valueCode": "WHO-AY-0055"
+        }
+      ]
+    },
+    {
+      "code": "AAA-4.2",
+      "display": "Prameha",
+      "definition": "Urinary/metabolic disorder group including diabetes",
+      "designation": [
+        {
+          "language": "sa",
+          "use": {
+            "system": "http://terminology.hl7.org/CodeSystem/designation-usage",
+            "code": "display"
+          },
+          "value": "Prameha"
+        },
+        {
+          "language": "en",
+          "use": {
+            "system": "http://terminology.hl7.org/CodeSystem/designation-usage",
+            "code": "alias"
+          },
+          "value": "WHO-AY-0410"
+        }
+      ],
+      "property": [
+        {
+          "code": "system",
+          "valueString": "Ayurveda"
+        },
+        {
+          "code": "who-ayurveda-code",
+          "valueCode": "WHO-AY-0410"
+        }
+      ]
+    },
+    {
+      "code": "SID-1.4",
+      "display": "Vatha Suronitham",
+      "definition": "Gouty arthritis type disorder",
+      "designation": [
+        {
+          "language": "ta",
+          "use": {
+            "system": "http://terminology.hl7.org/CodeSystem/designation-usage",
+            "code": "display"
+          },
+          "value": "V\u0101tha S\u016bro\u1e47itham"
+        },
+        {
+          "language": "en",
+          "use": {
+            "system": "http://terminology.hl7.org/CodeSystem/designation-usage",
+            "code": "alias"
+          },
+          "value": "WHO-SID-0092"
+        }
+      ],
+      "property": [
+        {
+          "code": "system",
+          "valueString": "Siddha"
+        },
+        {
+          "code": "who-ayurveda-code",
+          "valueCode": "WHO-SID-0092"
+        }
+      ]
+    },
+    {
+      "code": "SID-2.9",
+      "display": "Iraippu",
+      "definition": "Respiratory distress / asthma-type disorder",
+      "designation": [
+        {
+          "language": "ta",
+          "use": {
+            "system": "http://terminology.hl7.org/CodeSystem/designation-usage",
+            "code": "display"
+          },
+          "value": "Iraippu"
+        },
+        {
+          "language": "en",
+          "use": {
+            "system": "http://terminology.hl7.org/CodeSystem/designation-usage",
+            "code": "alias"
+          },
+          "value": "WHO-SID-0114"
+        }
+      ],
+      "property": [
+        {
+          "code": "system",
+          "valueString": "Siddha"
+        },
+        {
+          "code": "who-ayurveda-code",
+          "valueCode": "WHO-SID-0114"
+        }
+      ]
+    },
+    {
+      "code": "UNA-1.2",
+      "display": "Nazla",
+      "definition": "Catarrh / common cold syndrome",
+      "designation": [
+        {
+          "language": "ur",
+          "use": {
+            "system": "http://terminology.hl7.org/CodeSystem/designation-usage",
+            "code": "display"
+          },
+          "value": "Nazla"
+        },
+        {
+          "language": "en",
+          "use": {
+            "system": "http://terminology.hl7.org/CodeSystem/designation-usage",
+            "code": "alias"
+          },
+          "value": "WHO-UNA-0033"
+        }
+      ],
+      "property": [
+        {
+          "code": "system",
+          "valueString": "Unani"
+        },
+        {
+          "code": "who-ayurveda-code",
+          "valueCode": "WHO-UNA-0033"
+        }
+      ]
+    },
+    {
+      "code": "UNA-2.5",
+      "display": "Waja-ul-Mafasil",
+      "definition": "Joint pain disorder",
+      "designation": [
+        {
+          "language": "ur",
+          "use": {
+            "system": "http://terminology.hl7.org/CodeSystem/designation-usage",
+            "code": "display"
+          },
+          "value": "Waja\u02bf al-Maf\u0101\u1e63il"
+        },
+        {
+          "language": "en",
+          "use": {
+            "system": "http://terminology.hl7.org/CodeSystem/designation-usage",
+            "code": "alias"
+          },
+          "value": "WHO-UNA-0077"
+        }
+      ],
+      "property": [
+        {
+          "code": "system",
+          "valueString": "Unani"
+        },
+        {
+          "code": "who-ayurveda-code",
+          "valueCode": "WHO-UNA-0077"
+        }
+      ]
+    }
+  ]
+}

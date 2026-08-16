@@ -1,0 +1,116 @@
+{
+  "resourceType": "ConceptMap",
+  "id": "namaste-to-icd11-tm2",
+  "url": "https://ayush.gov.in/fhir/ConceptMap/namaste-to-icd11-tm2",
+  "version": "2026.1",
+  "name": "namaste_to_icd11_tm2",
+  "status": "active",
+  "date": "2026-08-15",
+  "publisher": "Ministry of Ayush, Government of India",
+  "sourceUri": "https://ayush.gov.in/fhir/CodeSystem/namaste",
+  "targetUri": "http://id.who.int/icd/release/11/mms",
+  "group": [
+    {
+      "source": "https://ayush.gov.in/fhir/CodeSystem/namaste",
+      "target": "http://id.who.int/icd/release/11/mms",
+      "element": [
+        {
+          "code": "AAA-1.1",
+          "display": "Amlapitta",
+          "target": [
+            {
+              "code": "TM2-DA90",
+              "display": "Digestive fire disorder (Ayurveda)",
+              "equivalence": "relatedto",
+              "comment": "Dual-coded per WHO ICD-11 TM2 double-coding guidance"
+            }
+          ]
+        },
+        {
+          "code": "AAA-2.3",
+          "display": "Grahani",
+          "target": [
+            {
+              "code": "TM2-DA91",
+              "display": "Grahani pattern - digestive disharmony",
+              "equivalence": "relatedto",
+              "comment": "Dual-coded per WHO ICD-11 TM2 double-coding guidance"
+            }
+          ]
+        },
+        {
+          "code": "AAA-3.7",
+          "display": "Kasa",
+          "target": [
+            {
+              "code": "TM2-CA02",
+              "display": "Kapha-vata cough pattern",
+              "equivalence": "relatedto",
+              "comment": "Dual-coded per WHO ICD-11 TM2 double-coding guidance"
+            }
+          ]
+        },
+        {
+          "code": "AAA-4.2",
+          "display": "Prameha",
+          "target": [
+            {
+              "code": "TM2-5A12",
+              "display": "Prameha - urinary disorder pattern",
+              "equivalence": "relatedto",
+              "comment": "Dual-coded per WHO ICD-11 TM2 double-coding guidance"
+            }
+          ]
+        },
+        {
+          "code": "SID-1.4",
+          "display": "Vatha Suronitham",
+          "target": [
+            {
+              "code": "TM2-FA20",
+              "display": "Vatha joint disorder pattern",
+              "equivalence": "relatedto",
+              "comment": "Dual-coded per WHO ICD-11 TM2 double-coding guidance"
+            }
+          ]
+        },
+        {
+          "code": "SID-2.9",
+          "display": "Iraippu",
+          "target": [
+            {
+              "code": "TM2-CA23",
+              "display": "Vali-azhal respiratory pattern",
+              "equivalence": "relatedto",
+              "comment": "Dual-coded per WHO ICD-11 TM2 double-coding guidance"
+            }
+          ]
+        },
+        {
+          "code": "UNA-1.2",
+          "display": "Nazla",
+          "target": [
+            {
+              "code": "TM2-CA03",
+              "display": "Balgami nazla pattern",
+              "equivalence": "relatedto",
+              "comment": "Dual-coded per WHO ICD-11 TM2 double-coding guidance"
+            }
+          ]
+        },
+        {
+          "code": "UNA-2.5",
+          "display": "Waja-ul-Mafasil",
+          "target": [
+            {
+              "code": "TM2-FA21",
+              "display": "Su-e-mizaj joint pattern",
+              "equivalence": "relatedto",
+              "comment": "Dual-coded per WHO ICD-11 TM2 double-coding guidance"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

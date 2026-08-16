@@ -1,0 +1,2342 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NAMASTE · ICD-11 Terminology Service</title>
+  <meta name="description"
+    content="National AYUSH Morbidity & Standardized Terminologies Electronic — dual-coded FHIR R4 terminology service bridging traditional medicine and WHO ICD-11.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <style>
+    /* ===== DESIGN TOKENS — 2 light + 1 dark ===== */
+    :root {
+      /* Dark anchor */
+      --dark: #0D1117;
+      --dark-2: #161B22;
+      --dark-3: #21262D;
+      --dark-4: #30363D;
+      --dark-5: #484F58;
+
+      /* Light 1 — Saffron / amber */
+      --amber: #F59E0B;
+      --amber-dim: #D97706;
+      --amber-glow: rgba(245, 158, 11, 0.18);
+      --amber-soft: rgba(245, 158, 11, 0.08);
+
+      /* Light 2 — Emerald / teal */
+      --teal: #10B981;
+      --teal-dim: #059669;
+      --teal-glow: rgba(16, 185, 129, 0.18);
+      --teal-soft: rgba(16, 185, 129, 0.08);
+
+      /* Utility */
+      --text: #E6EDF3;
+      --muted: #8B949E;
+      --subtle: #484F58;
+      --red: #F85149;
+      --red-soft: rgba(248, 81, 73, 0.12);
+      --warn: #E3B341;
+      --warn-soft: rgba(227, 179, 65, 0.12);
+
+      /* Glass */
+      --glass-bg: rgba(22, 27, 34, 0.8);
+      --glass-border: rgba(48, 54, 61, 0.7);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: var(--dark);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ===== ANIMATED BACKGROUND ===== */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 50% at 20% 10%, rgba(245, 158, 11, 0.06) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 40% at 80% 80%, rgba(16, 185, 129, 0.06) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ===== SIDEBAR ===== */
+    .sidebar {
+      position: fixed;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 240px;
+      background: var(--glass-bg);
+      border-right: 1px solid var(--glass-border);
+      backdrop-filter: blur(20px);
+      display: flex;
+      flex-direction: column;
+      z-index: 100;
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .sidebar-brand {
+      padding: 24px 20px 20px;
+      border-bottom: 1px solid var(--dark-3);
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--amber), var(--teal));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      background: linear-gradient(135deg, var(--amber), var(--teal));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .brand-sub {
+      font-size: 10.5px;
+      color: var(--muted);
+      line-height: 1.4;
+      margin-top: 2px;
+    }
+
+    .sidebar-nav {
+      padding: 16px 12px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-section {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--subtle);
+      padding: 12px 8px 6px;
+      font-weight: 600;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--muted);
+      transition: all 0.2s ease;
+      border: 1px solid transparent;
+      user-select: none;
+    }
+
+    .nav-item:hover {
+      background: var(--dark-3);
+      color: var(--text);
+      border-color: var(--dark-4);
+    }
+
+    .nav-item.active {
+      background: linear-gradient(135deg, var(--amber-soft), var(--teal-soft));
+      color: var(--text);
+      border-color: var(--dark-4);
+    }
+
+    .nav-item.active .nav-icon {
+      filter: none;
+    }
+
+    .nav-icon {
+      font-size: 15px;
+      width: 20px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .nav-badge {
+      margin-left: auto;
+      background: var(--amber);
+      color: var(--dark);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 20px;
+      min-width: 18px;
+      text-align: center;
+    }
+
+    /* Auth section */
+    .sidebar-auth {
+      padding: 16px;
+      border-top: 1px solid var(--dark-3);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .auth-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .auth-label {
+      font-size: 10.5px;
+      color: var(--muted);
+      min-width: 36px;
+    }
+
+    .auth-row input,
+    .auth-row select {
+      flex: 1;
+      background: var(--dark-3);
+      border: 1px solid var(--dark-4);
+      color: var(--text);
+      padding: 5px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .auth-row input:focus,
+    .auth-row select:focus {
+      border-color: var(--amber);
+    }
+
+    .btn-token {
+      width: 100%;
+      background: linear-gradient(135deg, var(--amber), var(--amber-dim));
+      color: var(--dark);
+      border: none;
+      padding: 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s;
+      letter-spacing: 0.02em;
+    }
+
+    .btn-token:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    .token-status {
+      font-size: 11px;
+      text-align: center;
+      padding: 4px;
+      border-radius: 6px;
+      background: var(--dark-3);
+      color: var(--muted);
+    }
+
+    .token-status.signed-in {
+      background: var(--teal-soft);
+      color: var(--teal);
+    }
+
+    /* ===== MAIN CONTENT ===== */
+    .main {
+      margin-left: 240px;
+      min-height: 100vh;
+      position: relative;
+      z-index: 1;
+    }
+
+    .page {
+      display: none;
+      padding: 32px;
+      max-width: 1200px;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ===== PAGE HEADER ===== */
+    .page-header {
+      margin-bottom: 28px;
+    }
+
+    .page-header h1 {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+    }
+
+    .page-header h1 span {
+      background: linear-gradient(135deg, var(--amber), var(--teal));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .page-header p {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-top: 6px;
+      line-height: 1.6;
+    }
+
+    /* ===== CARDS ===== */
+    .card {
+      background: var(--dark-2);
+      border: 1px solid var(--dark-3);
+      border-radius: 14px;
+      padding: 22px;
+      margin-bottom: 20px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+
+    .card:hover {
+      border-color: var(--dark-4);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .card-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title .chip {
+      font-size: 10px;
+      background: var(--dark-3);
+      border: 1px solid var(--dark-4);
+      padding: 2px 8px;
+      border-radius: 20px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    /* ===== GRID ===== */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+
+      .main {
+        margin-left: 0;
+      }
+
+      .grid-2,
+      .grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ===== FORM ELEMENTS ===== */
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    input[type="text"],
+    textarea,
+    select {
+      width: 100%;
+      background: var(--dark-3);
+      border: 1px solid var(--dark-4);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-family: inherit;
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    input[type="text"]:focus,
+    textarea:focus,
+    select:focus {
+      border-color: var(--amber);
+      box-shadow: 0 0 0 3px var(--amber-soft);
+    }
+
+    input[type="text"]::placeholder {
+      color: var(--subtle);
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    .input-row input {
+      flex: 1;
+    }
+
+    /* ===== BUTTONS ===== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 18px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+      white-space: nowrap;
+      letter-spacing: 0.01em;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--amber), var(--amber-dim));
+      color: var(--dark);
+    }
+
+    .btn-secondary {
+      background: var(--dark-3);
+      color: var(--text);
+      border: 1px solid var(--dark-4);
+    }
+
+    .btn-secondary:hover {
+      background: var(--dark-4);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, var(--teal), var(--teal-dim));
+      color: var(--dark);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #F85149, #da3633);
+      color: white;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--dark-4);
+      color: var(--muted);
+    }
+
+    .btn-ghost:hover {
+      color: var(--text);
+      border-color: var(--dark-5);
+    }
+
+    .btn-ghost.active-filter {
+      border-color: var(--amber);
+      color: var(--amber);
+      background: var(--amber-soft);
+    }
+
+    /* ===== RESULT CARDS ===== */
+    .result-item {
+      background: var(--dark-3);
+      border: 1px solid var(--dark-4);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 10px;
+      transition: all 0.2s;
+    }
+
+    .result-item:hover {
+      border-color: var(--dark-5);
+    }
+
+    .result-term {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin-bottom: 4px;
+    }
+
+    .result-system {
+      font-size: 11px;
+      color: var(--muted);
+      margin-left: 6px;
+      font-weight: 400;
+    }
+
+    .result-codes {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .code-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .code-pill .label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-weight: 600;
+    }
+
+    .code-pill .label.tm2 {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+    }
+
+    .code-pill .label.bio {
+      background: var(--teal-soft);
+      color: var(--teal);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+
+    .code-pill .label.nam {
+      background: rgba(139, 148, 158, 0.12);
+      color: var(--muted);
+      border: 1px solid var(--dark-4);
+    }
+
+    .keywords-line {
+      font-size: 11px;
+      color: var(--subtle);
+      margin-top: 8px;
+      font-style: italic;
+    }
+
+    .result-actions {
+      margin-top: 12px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* ===== BADGES ===== */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 20px;
+      letter-spacing: 0.03em;
+    }
+
+    .badge-pending {
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .badge-approved {
+      background: var(--teal-soft);
+      color: var(--teal);
+    }
+
+    .badge-rejected {
+      background: var(--red-soft);
+      color: var(--red);
+    }
+
+    .badge-high {
+      background: var(--teal-soft);
+      color: var(--teal);
+    }
+
+    .badge-medium {
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .badge-low {
+      background: rgba(139, 148, 158, 0.12);
+      color: var(--muted);
+    }
+
+    /* ===== TOAST ===== */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--dark-2);
+      border: 1px solid var(--dark-4);
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 500;
+      z-index: 9999;
+      opacity: 0;
+      transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast.ok {
+      border-color: var(--teal);
+    }
+
+    .toast.err {
+      border-color: var(--red);
+    }
+
+    /* ===== STAT CARDS (dashboard) ===== */
+    .stat-card {
+      background: var(--dark-2);
+      border: 1px solid var(--dark-3);
+      border-radius: 14px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s;
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+    }
+
+    .stat-card.amber::before {
+      background: linear-gradient(90deg, var(--amber), transparent);
+    }
+
+    .stat-card.teal::before {
+      background: linear-gradient(90deg, var(--teal), transparent);
+    }
+
+    .stat-card.dual::before {
+      background: linear-gradient(90deg, var(--amber), var(--teal));
+    }
+
+    .stat-card:hover {
+      border-color: var(--dark-4);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    .stat-icon {
+      font-size: 22px;
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .stat-sub {
+      font-size: 11.5px;
+      color: var(--subtle);
+      margin-top: 2px;
+    }
+
+    /* ===== SAFETY WARNING ===== */
+    .safety-card {
+      background: rgba(227, 179, 65, 0.06);
+      border: 1px solid rgba(227, 179, 65, 0.25);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+    }
+
+    .safety-sev {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 2px 7px;
+      border-radius: 4px;
+      margin-right: 8px;
+    }
+
+    .sev-moderate {
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .sev-low {
+      background: var(--dark-3);
+      color: var(--muted);
+    }
+
+    .sev-high {
+      background: var(--red-soft);
+      color: var(--red);
+    }
+
+    .safety-codes {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* ===== EMPTY STATE ===== */
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+
+    .empty-state .emoji {
+      font-size: 32px;
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    /* ===== FHIR JSON VIEWER ===== */
+    .json-panel {
+      background: #0A0C10;
+      border: 1px solid var(--dark-3);
+      border-radius: 10px;
+      padding: 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      color: #A9D0FF;
+      overflow-x: auto;
+      line-height: 1.7;
+      white-space: pre;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    /* ===== INTEROP MAP ===== */
+    .imap-controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .imap-filter-btn {
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--dark-4);
+      background: var(--dark-3);
+      color: var(--muted);
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+
+    .imap-filter-btn:hover {
+      color: var(--text);
+      border-color: var(--dark-5);
+    }
+
+    .imap-filter-btn.active {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border-color: rgba(245, 158, 11, 0.4);
+    }
+
+    .imap-filter-btn.teal {}
+
+    .imap-filter-btn.teal.active {
+      background: var(--teal-soft);
+      color: var(--teal);
+      border-color: rgba(16, 185, 129, 0.4);
+    }
+
+    .imap-search {
+      flex: 1;
+      min-width: 180px;
+      background: var(--dark-3);
+      border: 1px solid var(--dark-4);
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 20px;
+      font-size: 12.5px;
+      font-family: inherit;
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    .imap-search:focus {
+      border-color: var(--amber);
+      box-shadow: 0 0 0 3px var(--amber-soft);
+    }
+
+    .imap-search::placeholder {
+      color: var(--subtle);
+    }
+
+    /* ===== MAPPING FLOW DIAGRAM ===== */
+    .flow-container {
+      position: relative;
+      background: var(--dark-2);
+      border: 1px solid var(--dark-3);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .flow-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--dark-3);
+      background: var(--dark-2);
+    }
+
+    .flow-legend {
+      display: flex;
+      gap: 16px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .legend-dot.amber {
+      background: var(--amber);
+    }
+
+    .legend-dot.teal {
+      background: var(--teal);
+    }
+
+    .legend-dot.gray {
+      background: var(--subtle);
+    }
+
+    /* ===== CONCEPT MAP TABLE ===== */
+    .cmap-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+
+    .cmap-table th {
+      text-align: left;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--dark-3);
+      font-weight: 700;
+      background: var(--dark-2);
+      position: sticky;
+      top: 0;
+    }
+
+    .cmap-table td {
+      padding: 12px 14px;
+      font-size: 13px;
+      border-bottom: 1px solid var(--dark-3);
+      vertical-align: middle;
+      transition: background 0.15s;
+    }
+
+    .cmap-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .cmap-table tr:hover td {
+      background: var(--dark-3);
+    }
+
+    .cmap-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      display: inline-block;
+    }
+
+    .cmap-code.namaste {
+      background: rgba(139, 148, 158, 0.12);
+      color: var(--muted);
+    }
+
+    .cmap-code.tm2 {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .cmap-code.biomed {
+      background: var(--teal-soft);
+      color: var(--teal);
+    }
+
+    .system-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 20px;
+      border: 1px solid;
+    }
+
+    .system-tag.ayurveda {
+      color: var(--amber);
+      border-color: rgba(245, 158, 11, 0.3);
+      background: var(--amber-soft);
+    }
+
+    .system-tag.siddha {
+      color: var(--teal);
+      border-color: rgba(16, 185, 129, 0.3);
+      background: var(--teal-soft);
+    }
+
+    .system-tag.unani {
+      color: #9D8FD6;
+      border-color: rgba(157, 143, 214, 0.3);
+      background: rgba(157, 143, 214, 0.08);
+    }
+
+    .equiv-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--dark-4);
+      padding: 2px 8px;
+      border-radius: 20px;
+    }
+
+    /* ===== NODE DIAGRAM (Visual Map) ===== */
+    .node-map-wrap {
+      overflow-x: auto;
+      padding: 24px;
+    }
+
+    .node-map {
+      display: flex;
+      align-items: flex-start;
+      gap: 0;
+      min-width: 720px;
+      position: relative;
+    }
+
+    .node-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .node-col-header {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      text-align: center;
+      padding: 8px 0 12px;
+      border-bottom: 1px solid var(--dark-3);
+      margin-bottom: 4px;
+    }
+
+    .node {
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s;
+      border: 2px solid transparent;
+      position: relative;
+      text-align: center;
+    }
+
+    .node:hover {
+      transform: scale(1.03);
+    }
+
+    .node.namaste-node {
+      background: rgba(139, 148, 158, 0.1);
+      border-color: var(--dark-4);
+      color: var(--text);
+    }
+
+    .node.namaste-node.highlighted {
+      border-color: var(--amber);
+      background: var(--amber-soft);
+      box-shadow: 0 0 20px var(--amber-glow);
+    }
+
+    .node.tm2-node {
+      background: var(--amber-soft);
+      border-color: rgba(245, 158, 11, 0.25);
+      color: var(--amber);
+    }
+
+    .node.tm2-node.highlighted {
+      border-color: var(--amber);
+      box-shadow: 0 0 20px var(--amber-glow);
+    }
+
+    .node.biomed-node {
+      background: var(--teal-soft);
+      border-color: rgba(16, 185, 129, 0.25);
+      color: var(--teal);
+    }
+
+    .node.biomed-node.highlighted {
+      border-color: var(--teal);
+      box-shadow: 0 0 20px var(--teal-glow);
+    }
+
+    .node-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      opacity: 0.7;
+      margin-bottom: 3px;
+      display: block;
+    }
+
+    .node-label {
+      font-size: 11.5px;
+      line-height: 1.3;
+    }
+
+    .connectors {
+      position: relative;
+      width: 60px;
+      flex-shrink: 0;
+      align-self: stretch;
+    }
+
+    /* ===== DETAIL PANEL ===== */
+    .detail-panel {
+      background: var(--dark-2);
+      border: 1px solid var(--dark-3);
+      border-radius: 14px;
+      padding: 22px;
+      display: none;
+    }
+
+    .detail-panel.visible {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .detail-block h4 {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .detail-val {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .detail-sub {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* ===== PROGRESS BAR ===== */
+    .progress-bar {
+      height: 4px;
+      background: var(--dark-4);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 4px;
+      background: linear-gradient(90deg, var(--amber), var(--teal));
+      transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* ===== SCROLLBAR ===== */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--dark);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--dark-4);
+      border-radius: 10px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--dark-5);
+    }
+
+    /* ===== LOADING SPINNER ===== */
+    .spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid var(--dark-4);
+      border-top-color: var(--amber);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .loading-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 16px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    /* ===== FILTER TABS ===== */
+    .filter-tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--dark-3);
+      border-radius: 10px;
+      padding: 4px;
+      width: fit-content;
+      margin-bottom: 18px;
+    }
+
+    .filter-tab {
+      padding: 6px 14px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--muted);
+      transition: all 0.2s;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+    }
+
+    .filter-tab.active {
+      background: var(--dark-2);
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    /* ===== DIVIDER ===== */
+    .divider {
+      border: none;
+      border-top: 1px solid var(--dark-3);
+      margin: 20px 0;
+    }
+
+    /* ===== CANVAS for SVG connections ===== */
+    .map-canvas-wrap {
+      position: relative;
+      background: var(--dark-2);
+      border: 1px solid var(--dark-3);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .map-canvas-wrap svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+    }
+
+    .map-inner {
+      position: relative;
+      padding: 24px;
+      display: flex;
+      gap: 0;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ===== SIDEBAR ===== -->
+  <nav class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-logo">
+        <div class="brand-icon">🌿</div>
+        <span class="brand-name">NAMASTE</span>
+      </div>
+      <div class="brand-sub">NAMASTE ↔ ICD-11 · FHIR R4<br>Dual-Coding Terminology Service</div>
+    </div>
+
+    <div class="sidebar-nav">
+      <div class="nav-section">Workspace</div>
+      <div class="nav-item active" id="nav-dashboard" onclick="navigate('dashboard')">
+        <span class="nav-icon">🏠</span>Dashboard
+      </div>
+      <div class="nav-item" id="nav-copilot" onclick="navigate('copilot')">
+        <span class="nav-icon">🤖</span>AI Copilot
+      </div>
+      <div class="nav-item" id="nav-search" onclick="navigate('search')">
+        <span class="nav-icon">🔍</span>Term Search
+      </div>
+
+      <div class="nav-section">Review</div>
+      <div class="nav-item" id="nav-queue" onclick="navigate('queue')">
+        <span class="nav-icon">📋</span>Review Queue
+        <span class="nav-badge" id="queueBadge" style="display:none">0</span>
+      </div>
+      <div class="nav-item" id="nav-problems" onclick="navigate('problems')">
+        <span class="nav-icon">🩺</span>Problem List
+      </div>
+
+      <div class="nav-section">Interoperability</div>
+      <div class="nav-item" id="nav-imap" onclick="navigate('imap')">
+        <span class="nav-icon">🗺️</span>Concept Map
+      </div>
+      <div class="nav-item" id="nav-audit" onclick="navigate('audit')">
+        <span class="nav-icon">📊</span>Audit Trail
+      </div>
+    </div>
+
+    <div class="sidebar-auth">
+      <div class="auth-row">
+        <span class="auth-label">ABHA</span>
+        <input type="text" id="abhaId" value="91-1234-5678-9012">
+      </div>
+      <div class="auth-row">
+        <span class="auth-label">Role</span>
+        <select id="role">
+          <option value="clinician">Clinician</option>
+          <option value="reviewer">Reviewer</option>
+          <option value="auditor">Auditor</option>
+        </select>
+      </div>
+      <div class="auth-row">
+        <span class="auth-label">Patient</span>
+        <input type="text" id="patientRef" value="Patient/patient-001">
+      </div>
+      <button class="btn-token" onclick="getToken()">⚡ Sign In</button>
+      <div class="token-status" id="tokenStatus">Not signed in</div>
+    </div>
+  </nav>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="main">
+
+    <!-- ===== DASHBOARD PAGE ===== -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <h1>Overview <span>Dashboard</span></h1>
+        <p>NAMASTE ↔ WHO ICD-11 dual-coding at a glance. Sign in with your ABHA ID to get started.</p>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:20px">
+        <div class="stat-card dual" id="stat-concepts">
+          <div class="stat-icon">📚</div>
+          <div class="stat-value" id="stat-concepts-val">—</div>
+          <div class="stat-label">NAMASTE Concepts</div>
+          <div class="stat-sub">In active CodeSystem v2026.1</div>
+          <div class="progress-bar">
+            <div class="progress-fill" style="width:100%"></div>
+          </div>
+        </div>
+        <div class="stat-card amber">
+          <div class="stat-icon">🔄</div>
+          <div class="stat-value" id="stat-tm2-val">—</div>
+          <div class="stat-label">TM2 Mappings</div>
+          <div class="stat-sub">ICD-11 Chapter 26 links</div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="pb-tm2" style="width:0%"></div>
+          </div>
+        </div>
+        <div class="stat-card teal">
+          <div class="stat-icon">🧬</div>
+          <div class="stat-value" id="stat-biomed-val">—</div>
+          <div class="stat-label">Biomedicine Mappings</div>
+          <div class="stat-sub">Cross-system dual codes</div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="pb-bio" style="width:0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🌿 Traditional Systems <span class="chip">NAMASTE v2026.1</span></div>
+          </div>
+          <div id="systems-breakdown">
+            <div class="loading-row">
+              <div class="spinner"></div> Loading…
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">⚡ Quick Actions</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <button class="btn btn-primary" onclick="navigate('copilot')" style="width:100%;justify-content:center">
+              🤖 Open AI Copilot
+            </button>
+            <button class="btn btn-secondary" onclick="navigate('search')" style="width:100%;justify-content:center">
+              🔍 Search NAMASTE Terms
+            </button>
+            <button class="btn btn-secondary" onclick="navigate('imap')" style="width:100%;justify-content:center">
+              🗺️ View Interoperability Map
+            </button>
+            <button class="btn btn-ghost" onclick="navigate('queue')" style="width:100%;justify-content:center">
+              📋 Open Review Queue
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📡 Service Endpoints</div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px" id="endpoints-list">
+          <div class="loading-row">
+            <div class="spinner"></div> Loading…
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== AI COPILOT PAGE ===== -->
+    <div class="page" id="page-copilot">
+      <div class="page-header">
+        <h1>AI Clinical <span>Copilot</span></h1>
+        <p>Describe symptoms in free text. The AI extracts NAMASTE concepts and returns ranked dual-coded candidates for
+          clinician review.</p>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">💬 Free-text Concept Extraction</div>
+          <span class="badge badge-medium">Requires sign-in</span>
+        </div>
+        <div class="field">
+          <label>Clinical description</label>
+          <div class="input-row">
+            <input type="text" id="aiText"
+              placeholder="e.g. burning sensation in stomach after meals, chronic cough with mucus…"
+              onkeydown="if(event.key==='Enter')extractConcepts()">
+            <button class="btn btn-primary" onclick="extractConcepts()">Analyze</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Top-N Candidates</label>
+          <select id="topN" style="width:auto">
+            <option value="2">2</option>
+            <option value="3" selected>3</option>
+            <option value="5">5</option>
+          </select>
+        </div>
+        <div id="aiResults"></div>
+      </div>
+    </div>
+
+    <!-- ===== TERM SEARCH PAGE ===== -->
+    <div class="page" id="page-search">
+      <div class="page-header">
+        <h1>NAMASTE <span>Term Search</span></h1>
+        <p>Search by NAMASTE term, diacritical name, or short definition. Returns dual-coded results with TM2 and
+          Biomedicine codes.</p>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🔍 ValueSet $expand</div>
+          <span class="badge badge-medium">Authenticated</span>
+        </div>
+        <div class="field">
+          <label>Search term</label>
+          <div class="input-row">
+            <input type="text" id="searchTerm" placeholder='Try "kasa", "amla", "prameha", "joint"…'
+              onkeydown="if(event.key==='Enter')search()">
+            <button class="btn btn-primary" onclick="search()">Search</button>
+          </div>
+        </div>
+        <div id="searchResults"></div>
+      </div>
+    </div>
+
+    <!-- ===== REVIEW QUEUE PAGE ===== -->
+    <div class="page" id="page-queue">
+      <div class="page-header">
+        <h1>Review <span>Queue</span></h1>
+        <p>Human-in-the-loop approval layer. Reviewer role required to approve or reject submitted concept mappings.</p>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📋 Mapping Submissions <span class="nav-badge" id="queueCount2"
+              style="display:inline;background:var(--dark-4);color:var(--muted)">—</span></div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-ghost" onclick="loadQueue(null)">All</button>
+          </div>
+        </div>
+        <div class="filter-tabs">
+          <button class="filter-tab active" id="tab-pending" onclick="loadQueue('pending');setTab(this)">⏳
+            Pending</button>
+          <button class="filter-tab" id="tab-approved" onclick="loadQueue('approved');setTab(this)">✅ Approved</button>
+          <button class="filter-tab" id="tab-rejected" onclick="loadQueue('rejected');setTab(this)">❌ Rejected</button>
+          <button class="filter-tab" onclick="loadQueue(null);setTab(this)">All</button>
+        </div>
+        <div id="queueList"></div>
+      </div>
+    </div>
+
+    <!-- ===== PROBLEM LIST PAGE ===== -->
+    <div class="page" id="page-problems">
+      <div class="page-header">
+        <h1>Problem List <span>& Safety</span></h1>
+        <p>Patient problem list with real-time Interaction Safety Engine checks across all NAMASTE codes.</p>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🩺 Patient Problem List</div>
+        </div>
+        <div class="field">
+          <label>Patient Reference (from sidebar)</label>
+          <div class="input-row">
+            <input type="text" id="patientRef2" placeholder="Patient/patient-001">
+            <button class="btn btn-primary" onclick="loadProblemList()">Load</button>
+          </div>
+        </div>
+        <div id="safetyWarnings"></div>
+        <div id="problemList"></div>
+      </div>
+
+      <div class="card" id="conditionPanel" style="display:none">
+        <div class="card-header">
+          <div class="card-title">📄 Generated FHIR Condition</div>
+          <button class="btn btn-ghost" onclick="document.getElementById('conditionPanel').style.display='none'">✕
+            Close</button>
+        </div>
+        <div class="json-panel" id="conditionJson"></div>
+      </div>
+    </div>
+
+    <!-- ===== INTEROPERABILITY MAP PAGE ===== -->
+    <div class="page" id="page-imap">
+      <div class="page-header">
+        <h1>Interoperability <span>Map</span></h1>
+        <p>Visual mapping of NAMASTE traditional medicine concepts to WHO ICD-11 TM2 and Biomedicine codes. Click any
+          concept to explore its full mapping chain.</p>
+      </div>
+
+      <!-- Controls -->
+      <div class="imap-controls">
+        <button class="imap-filter-btn active" id="sys-all" onclick="filterSystem('all',this)">All Systems</button>
+        <button class="imap-filter-btn" id="sys-ayurveda" onclick="filterSystem('Ayurveda',this)">🌿 Ayurveda</button>
+        <button class="imap-filter-btn teal" id="sys-siddha" onclick="filterSystem('Siddha',this)">⚕️ Siddha</button>
+        <button class="imap-filter-btn" id="sys-unani" onclick="filterSystem('Unani',this)">☾ Unani</button>
+        <input class="imap-search" id="imapSearch" type="text" placeholder="Search concepts, codes, or ICD-11 titles…"
+          oninput="filterMap()">
+      </div>
+
+      <!-- Summary stats for map -->
+      <div class="grid-3" style="margin-bottom:20px">
+        <div class="stat-card amber" style="padding:16px">
+          <div class="stat-value" style="font-size:22px" id="imap-count-total">—</div>
+          <div class="stat-label">Total Mappings</div>
+        </div>
+        <div class="stat-card amber" style="padding:16px">
+          <div class="stat-value" style="font-size:22px" id="imap-count-tm2">—</div>
+          <div class="stat-label">→ ICD-11 TM2 targets</div>
+        </div>
+        <div class="stat-card teal" style="padding:16px">
+          <div class="stat-value" style="font-size:22px" id="imap-count-biomed">—</div>
+          <div class="stat-label">→ ICD-11 Biomedicine</div>
+        </div>
+      </div>
+
+      <!-- Visual Node Map -->
+      <div class="flow-container" id="nodeMapContainer">
+        <div class="flow-header">
+          <div class="card-title">🔗 Concept Mapping Flow</div>
+          <div class="flow-legend">
+            <div class="legend-item">
+              <div class="legend-dot gray"></div>NAMASTE
+            </div>
+            <div class="legend-item">
+              <div class="legend-dot amber"></div>ICD-11 TM2
+            </div>
+            <div class="legend-item">
+              <div class="legend-dot teal"></div>ICD-11 Biomedicine
+            </div>
+          </div>
+        </div>
+        <div class="node-map-wrap">
+          <div class="node-map" id="nodeMap">
+            <div class="loading-row">
+              <div class="spinner"></div> Loading concept map…
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Detail Panel (appears on click) -->
+      <div class="detail-panel" id="mapDetail">
+        <div class="card-header" style="margin-bottom:16px">
+          <div class="card-title" id="detailTitle">Concept Detail</div>
+          <button class="btn btn-ghost" onclick="closeDetail()">✕ Close</button>
+        </div>
+        <div class="detail-grid" id="detailGrid"></div>
+        <hr class="divider">
+        <div style="margin-top:4px">
+          <div class="card-title" style="margin-bottom:12px;font-size:12.5px">🔁 Equivalence</div>
+          <div id="detailEquiv"></div>
+        </div>
+      </div>
+
+      <!-- Full Mapping Table -->
+      <div class="flow-container">
+        <div class="flow-header">
+          <div class="card-title">📊 Full Concept Map Table</div>
+          <div style="font-size:12px;color:var(--muted)">
+            Equivalence: <span style="color:var(--amber)">relatedto</span> (WHO TM2 dual-coding guidance)
+          </div>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="cmap-table">
+            <thead>
+              <tr>
+                <th>NAMASTE Code</th>
+                <th>Term</th>
+                <th>System</th>
+                <th>ICD-11 TM2</th>
+                <th>TM2 Title</th>
+                <th>ICD-11 Biomedicine</th>
+                <th>Biomed Title</th>
+                <th>Equivalence</th>
+              </tr>
+            </thead>
+            <tbody id="cmapTableBody">
+              <tr>
+                <td colspan="8">
+                  <div class="loading-row">
+                    <div class="spinner"></div> Loading…
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== AUDIT TRAIL PAGE ===== -->
+    <div class="page" id="page-audit">
+      <div class="page-header">
+        <h1>Audit <span>Trail</span></h1>
+        <p>Immutable audit log of all actions. Requires Auditor or Clinician role.</p>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📊 Audit Entries</div>
+          <button class="btn btn-primary" onclick="loadAudit()">🔄 Refresh</button>
+        </div>
+        <div id="auditList">
+          <div class="empty-state"><span class="emoji">🔒</span>Sign in and click Refresh to load audit entries.</div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ===== TOAST ===== -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ============================================================
+       STATE
+       ============================================================ */
+    const BASE = window.location.origin;
+    let TOKEN = null;
+    let ROLE = 'clinician';
+    let ROWS = [];   // raw CSV rows (fetched via CodeSystem)
+    let activeSystem = 'all';
+
+    /* ============================================================
+       NAVIGATION
+       ============================================================ */
+    function navigate(page) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      document.getElementById('page-' + page).classList.add('active');
+      const navEl = document.getElementById('nav-' + page);
+      if (navEl) navEl.classList.add('active');
+
+      if (page === 'dashboard') loadDashboard();
+      if (page === 'queue') loadQueue('pending');
+      if (page === 'imap') loadInteropMap();
+      if (page === 'audit') loadAudit();
+      if (page === 'problems') {
+        document.getElementById('patientRef2').value = document.getElementById('patientRef').value;
+      }
+    }
+
+    /* ============================================================
+       TOAST
+       ============================================================ */
+    function toast(msg, ok = true) {
+      const t = document.getElementById('toast');
+      t.innerHTML = `<span>${ok ? '✅' : '❌'}</span> ${msg}`;
+      t.className = 'toast show ' + (ok ? 'ok' : 'err');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => { t.className = 'toast'; }, 3000);
+    }
+
+    /* ============================================================
+       AUTH
+       ============================================================ */
+    async function getToken() {
+      const abhaId = document.getElementById('abhaId').value;
+      const role = document.getElementById('role').value;
+      ROLE = role;
+      try {
+        const res = await fetch(`${BASE}/auth/demo-token?abha_id=${encodeURIComponent(abhaId)}&role=${role}`);
+        const data = await res.json();
+        TOKEN = data.access_token;
+        const s = document.getElementById('tokenStatus');
+        s.textContent = `Signed in as ${role}`;
+        s.className = 'token-status signed-in';
+        toast(`Signed in as ${role}`);
+        loadQueue('pending');
+        loadDashboard();
+      } catch (e) { toast('Auth failed: ' + e.message, false); }
+    }
+
+    function authHeaders(json = false) {
+      const h = { 'Authorization': `Bearer ${TOKEN}` };
+      if (json) h['Content-Type'] = 'application/json';
+      return h;
+    }
+
+    /* ============================================================
+       DASHBOARD
+       ============================================================ */
+    async function loadDashboard() {
+      try {
+        const res = await fetch(`${BASE}/`);
+        const data = await res.json();
+        document.getElementById('stat-concepts-val').textContent = data.namaste_concepts ?? '—';
+        document.getElementById('stat-tm2-val').textContent = data.namaste_concepts ?? '—';
+        document.getElementById('stat-biomed-val').textContent = data.namaste_concepts ?? '—';
+
+        const pbTm2 = document.getElementById('pb-tm2');
+        const pbBio = document.getElementById('pb-bio');
+        setTimeout(() => { pbTm2.style.width = '100%'; pbBio.style.width = '100%'; }, 100);
+
+        // Endpoints
+        const epContainer = document.getElementById('endpoints-list');
+        epContainer.innerHTML = data.endpoints.map(ep => `
+      <div style="background:var(--dark-3);border:1px solid var(--dark-4);border-radius:8px;padding:10px 12px">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--amber)">${ep}</div>
+      </div>
+    `).join('');
+
+        // Load CodeSystem for system breakdown
+        const csRes = await fetch(`${BASE}/fhir/CodeSystem/namaste`);
+        const csData = await csRes.json();
+        ROWS = csData.concept || [];
+
+        const sysCounts = {};
+        csData.concept?.forEach(c => {
+          const sys = c.property?.find(p => p.code === 'system')?.valueString || 'Unknown';
+          sysCounts[sys] = (sysCounts[sys] || 0) + 1;
+        });
+
+        const total = csData.count || 1;
+        const sysColors = { Ayurveda: 'amber', Siddha: 'teal', Unani: '#9D8FD6' };
+        const sysEmoji = { Ayurveda: '🌿', Siddha: '⚕️', Unani: '☾' };
+
+        document.getElementById('systems-breakdown').innerHTML = Object.entries(sysCounts).map(([sys, cnt]) => {
+          const pct = Math.round(cnt / total * 100);
+          const col = sys === 'Ayurveda' ? 'var(--amber)' : sys === 'Siddha' ? 'var(--teal)' : '#9D8FD6';
+          return `
+        <div style="margin-bottom:16px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <span style="font-size:13.5px;font-weight:600">${sysEmoji[sys] || '•'} ${sys}</span>
+            <span style="font-size:12px;color:var(--muted)">${cnt} concept${cnt > 1 ? 's' : ''} · ${pct}%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" style="width:0%;background:${col}" id="pb-${sys}"></div>
+          </div>
+        </div>
+      `;
+        }).join('');
+        setTimeout(() => {
+          Object.entries(sysCounts).forEach(([sys, cnt]) => {
+            const pct = Math.round(cnt / total * 100);
+            const el = document.getElementById('pb-' + sys);
+            if (el) el.style.width = pct + '%';
+          });
+        }, 150);
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    /* ============================================================
+       AI COPILOT
+       ============================================================ */
+    async function extractConcepts() {
+      if (!TOKEN) { toast('Sign in first', false); return; }
+      const text = document.getElementById('aiText').value.trim();
+      const top_n = parseInt(document.getElementById('topN').value);
+      if (!text) return;
+      const container = document.getElementById('aiResults');
+      container.innerHTML = `<div class="loading-row"><div class="spinner"></div> Analyzing with AI…</div>`;
+      try {
+        const res = await fetch(`${BASE}/ai/extract-concepts`, {
+          method: 'POST', headers: authHeaders(true),
+          body: JSON.stringify({ text, top_n }),
+        });
+        if (!res.ok) { container.innerHTML = `<div class="empty-state"><span class="emoji">⚠️</span>Error ${res.status}</div>`; return; }
+        const data = await res.json();
+        if (!data.candidates.length) {
+          container.innerHTML = `<div class="empty-state"><span class="emoji">🔍</span>No confident matches. Try rephrasing or use Term Search.</div>`;
+          return;
+        }
+        container.innerHTML = data.candidates.map((m, i) => `
+      <div class="result-item" style="animation:fadeIn 0.3s ease ${i * 0.07}s both">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px">
+          <div>
+            <div class="result-term">${m.namaste_term}</div>
+            <span class="result-system">${m.system || ''} · <code style="font-size:11px">${m.namaste_code}</code></span>
+          </div>
+          <div>
+            <span class="badge badge-${m.confidence}">${m.confidence} · ${(m.similarityScore * 100).toFixed(0)}%</span>
+          </div>
+        </div>
+        <div class="result-codes">
+          <div class="code-pill"><span class="label tm2">TM2 ${m.icd11_tm2.code}</span>${m.icd11_tm2.display}</div>
+          <div class="code-pill"><span class="label bio">BIO ${m.icd11_biomedicine.code}</span>${m.icd11_biomedicine.display}</div>
+        </div>
+        <div class="keywords-line">Matched: "${m.matchedKeywords.join('", "')}"</div>
+        <div class="result-actions">
+          <button class="btn btn-primary" onclick='submitForReview(${JSON.stringify(m).replace(/'/g, "&apos;")})'>Submit for Review</button>
+        </div>
+      </div>
+    `).join('');
+      } catch (e) { container.innerHTML = `<div class="empty-state"><span class="emoji">⚠️</span>${e.message}</div>`; }
+    }
+
+    /* ============================================================
+       TERM SEARCH
+       ============================================================ */
+    async function search() {
+      if (!TOKEN) { toast('Sign in first', false); return; }
+      const term = document.getElementById('searchTerm').value.trim();
+      if (!term) return;
+      const container = document.getElementById('searchResults');
+      container.innerHTML = `<div class="loading-row"><div class="spinner"></div> Searching…</div>`;
+      try {
+        const res = await fetch(`${BASE}/ValueSet/$expand?filter=${encodeURIComponent(term)}`, { headers: authHeaders() });
+        if (!res.ok) { container.innerHTML = `<div class="empty-state"><span class="emoji">⚠️</span>Error ${res.status}</div>`; return; }
+        const data = await res.json();
+        const matches = data.expansion.contains;
+        if (!matches.length) { container.innerHTML = `<div class="empty-state"><span class="emoji">🔍</span>No matches found.</div>`; return; }
+        container.innerHTML = matches.map((m, i) => `
+      <div class="result-item" style="animation:fadeIn 0.3s ease ${i * 0.07}s both">
+        <div class="result-term">${m.namaste_term} <span class="result-system">${m.system} · ${m.namaste_code}</span></div>
+        <div class="result-codes">
+          <div class="code-pill"><span class="label tm2">TM2 ${m.icd11_tm2.code}</span>${m.icd11_tm2.display}</div>
+          <div class="code-pill"><span class="label bio">BIO ${m.icd11_biomedicine.code}</span>${m.icd11_biomedicine.display}</div>
+        </div>
+        <div class="result-actions">
+          <button class="btn btn-primary" onclick='submitForReview(${JSON.stringify(m).replace(/'/g, "&apos;")})'>Submit for Review</button>
+        </div>
+      </div>
+    `).join('');
+      } catch (e) { container.innerHTML = `<div class="empty-state"><span class="emoji">⚠️</span>${e.message}</div>`; }
+    }
+
+    /* ============================================================
+       SUBMIT FOR REVIEW
+       ============================================================ */
+    async function submitForReview(candidate) {
+      if (!TOKEN) { toast('Sign in first', false); return; }
+      if (ROLE !== 'clinician') { toast('Only "clinician" role can submit', false); return; }
+      const patientRef = document.getElementById('patientRef').value.trim();
+      try {
+        const res = await fetch(`${BASE}/review/submit`, {
+          method: 'POST', headers: authHeaders(true),
+          body: JSON.stringify({ candidate, notes: '', patientRef: patientRef || null }),
+        });
+        if (res.ok) { toast('Submitted for review ✓'); loadQueue('pending'); }
+        else { const err = await res.json(); toast(err.detail || 'Submit failed', false); }
+      } catch (e) { toast(e.message, false); }
+    }
+
+    /* ============================================================
+       REVIEW QUEUE
+       ============================================================ */
+    let currentTab = 'pending';
+
+    function setTab(el) {
+      document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+    }
+
+    async function loadQueue(status) {
+      if (!TOKEN) { document.getElementById('queueList').innerHTML = `<div class="empty-state"><span class="emoji">🔒</span>Sign in to view queue.</div>`; return; }
+      currentTab = status;
+      const url = status ? `${BASE}/review?status=${status}` : `${BASE}/review`;
+      const list = document.getElementById('queueList');
+      list.innerHTML = `<div class="loading-row"><div class="spinner"></div> Loading…</div>`;
+      try {
+        const res = await fetch(url, { headers: authHeaders() });
+        if (!res.ok) { list.innerHTML = `<div class="empty-state"><span class="emoji">⚠️</span>Error loading queue.</div>`; return; }
+        const data = await res.json();
+        const cnt = data.items.length;
+        document.getElementById('queueCount2').textContent = cnt;
+        const badge = document.getElementById('queueBadge');
+        if (cnt > 0) { badge.textContent = cnt; badge.style.display = ''; }
+        else badge.style.display = 'none';
+
+        if (!cnt) { list.innerHTML = `<div class="empty-state"><span class="emoji">📭</span>Nothing here.</div>`; return; }
+        list.innerHTML = data.items.map((r, i) => `
+      <div class="result-item" style="animation:fadeIn 0.3s ease ${i * 0.05}s both">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px">
+          <div>
+            <div class="result-term">${r.candidate.namaste_term}</div>
+            <div style="margin-top:4px;font-size:11.5px;color:var(--muted)">by ${r.submittedBy} · ${new Date(r.submittedAt).toLocaleString()}</div>
+          </div>
+          <span class="badge badge-${r.status}">${r.status}</span>
+        </div>
+        <div class="result-codes" style="margin-top:10px">
+          <div class="code-pill"><span class="label nam">NAM ${r.candidate.namaste_code}</span></div>
+          <div class="code-pill"><span class="label tm2">TM2 ${r.candidate.icd11_tm2.code}</span>${r.candidate.icd11_tm2.display}</div>
+          <div class="code-pill"><span class="label bio">BIO ${r.candidate.icd11_biomedicine.code}</span>${r.candidate.icd11_biomedicine.display}</div>
+        </div>
+        ${r.status === 'rejected' ? `<div style="margin-top:8px;font-size:12px;color:var(--red)">Reason: ${r.reviewReason}</div>` : ''}
+        ${r.status === 'pending' ? `
+          <div class="result-actions">
+            <button class="btn btn-success" onclick="approve('${r.id}')" ${ROLE !== 'reviewer' ? 'disabled title="reviewer role required"' : ''}>✅ Approve</button>
+            <button class="btn btn-danger"  onclick="reject('${r.id}')"  ${ROLE !== 'reviewer' ? 'disabled title="reviewer role required"' : ''}>❌ Reject</button>
+          </div>`: ''}
+        ${r.status === 'approved' ? `
+          <div class="result-actions">
+            <button class="btn btn-ghost" onclick='showCondition(${JSON.stringify(r.generatedCondition).replace(/'/g, "&apos;")})'>📄 View FHIR Condition</button>
+          </div>`: ''}
+      </div>
+    `).join('');
+      } catch (e) { list.innerHTML = `<div class="empty-state"><span class="emoji">⚠️</span>${e.message}</div>`; }
+    }
+
+    async function approve(id) {
+      try {
+        const res = await fetch(`${BASE}/review/${id}/approve`, { method: 'POST', headers: authHeaders() });
+        const data = await res.json();
+        if (res.ok) {
+          if (data.safetyWarnings?.length) toast(`Approved — ${data.safetyWarnings.length} safety warning(s)`, false);
+          else toast('Approved — FHIR Condition generated ✓');
+          loadQueue(currentTab);
+        } else { toast(data.detail || 'Approve failed', false); }
+      } catch (e) { toast(e.message, false); }
+    }
+
+    async function reject(id) {
+      const reason = prompt('Reason for rejection?');
+      if (reason === null) return;
+      try {
+        const res = await fetch(`${BASE}/review/${id}/reject`, {
+          method: 'POST', headers: authHeaders(true), body: JSON.stringify({ reason }),
+        });
+        const data = await res.json();
+        if (res.ok) { toast('Rejected ✓'); loadQueue(currentTab); }
+        else { toast(data.detail || 'Reject failed', false); }
+      } catch (e) { toast(e.message, false); }
+    }
+
+    function showCondition(cond) {
+      const panel = document.getElementById('conditionPanel');
+      panel.style.display = 'block';
+      document.getElementById('conditionJson').textContent = JSON.stringify(cond, null, 2);
+      navigate('problems');
+    }
+
+    /* ============================================================
+       PROBLEM LIST
+       ============================================================ */
+    async function loadProblemList() {
+      if (!TOKEN) { toast('Sign in first', false); return; }
+      const patientRef = document.getElementById('patientRef2').value.trim()
+        || document.getElementById('patientRef').value.trim();
+      if (!patientRef) { toast('Enter a patient reference', false); return; }
+      const warnEl = document.getElementById('safetyWarnings');
+      const listEl = document.getElementById('problemList');
+      warnEl.innerHTML = ''; listEl.innerHTML = `<div class="loading-row"><div class="spinner"></div> Loading…</div>`;
+      try {
+        const res = await fetch(`${BASE}/patient/${encodeURIComponent(patientRef)}/problem-list`, { headers: authHeaders() });
+        if (!res.ok) { listEl.innerHTML = `<div class="empty-state"><span class="emoji">⚠️</span>Error loading problem list.</div>`; return; }
+        const data = await res.json();
+        if (data.safetyWarnings.length === 0) {
+          warnEl.innerHTML = '';
+        } else {
+          warnEl.innerHTML = `<div style="margin-bottom:14px"><div class="card-title" style="margin-bottom:10px">⚠️ Interaction Safety Warnings (${data.safetyWarnings.length})</div>`
+            + data.safetyWarnings.map(w => `
+          <div class="safety-card">
+            <div><span class="safety-sev sev-${w.severity}">${w.severity}</span>${w.message}</div>
+            <div class="safety-codes">Codes: ${w.codes.join(' + ')}</div>
+          </div>
+        `).join('') + '</div>';
+        }
+        if (!data.conditions.length) {
+          listEl.innerHTML = `<div class="empty-state"><span class="emoji">📭</span>No approved conditions yet.</div>`;
+          return;
+        }
+        listEl.innerHTML = data.conditions.map((c, i) => {
+          const codings = c.code.coding;
+          const nam = codings.find(x => (x.system || '').includes('namaste'));
+          const others = codings.filter(x => x !== nam);
+          return `
+        <div class="result-item" style="animation:fadeIn 0.3s ease ${i * 0.07}s both">
+          <div class="result-term">${c.code.text || nam?.display || 'Condition'}</div>
+          <div class="result-codes">
+            ${others.map(o => `<div class="code-pill"><span class="label ${o.code?.startsWith('TM2') ? 'tm2' : 'bio'}">${o.code}</span>${o.display}</div>`).join('')}
+          </div>
+        </div>
+      `;
+        }).join('');
+      } catch (e) { listEl.innerHTML = `<div class="empty-state"><span class="emoji">⚠️</span>${e.message}</div>`; }
+    }
+
+    /* ============================================================
+       INTEROPERABILITY MAP
+       ============================================================ */
+    let allMapRows = [];
+
+    async function loadInteropMap() {
+      try {
+        // Fetch ConceptMap (TM2)
+        const [csRes, tm2Res, bioRes] = await Promise.all([
+          fetch(`${BASE}/fhir/CodeSystem/namaste`),
+          fetch(`${BASE}/fhir/ConceptMap/namaste-to-icd11-tm2`),
+          fetch(`${BASE}/fhir/ConceptMap/namaste-to-icd11-biomedicine`),
+        ]);
+        const cs = await csRes.json();
+        const tm2 = await tm2Res.json();
+        const bio = await bioRes.json();
+
+        // Build unified map rows
+        const tm2Elements = tm2.group?.[0]?.element || [];
+        const bioElements = bio.group?.[0]?.element || [];
+        const bioByCode = {};
+        bioElements.forEach(e => bioByCode[e.code] = e.target?.[0]);
+
+        const propByCode = {};
+        cs.concept?.forEach(c => {
+          const sys = c.property?.find(p => p.code === 'system')?.valueString || 'Unknown';
+          propByCode[c.code] = { system: sys, def: c.definition };
+        });
+
+        allMapRows = tm2Elements.map(e => ({
+          namCode: e.code,
+          namTerm: e.display,
+          system: propByCode[e.code]?.system || 'Unknown',
+          def: propByCode[e.code]?.def || '',
+          tm2Code: e.target?.[0]?.code || '—',
+          tm2Disp: e.target?.[0]?.display || '—',
+          bioCode: bioByCode[e.code]?.code || '—',
+          bioDisp: bioByCode[e.code]?.display || '—',
+          equiv: e.target?.[0]?.equivalence || 'relatedto',
+        }));
+
+        // Update stats
+        const uniqueTm2 = new Set(allMapRows.map(r => r.tm2Code)).size;
+        const uniqueBio = new Set(allMapRows.map(r => r.bioCode)).size;
+        document.getElementById('imap-count-total').textContent = allMapRows.length;
+        document.getElementById('imap-count-tm2').textContent = uniqueTm2;
+        document.getElementById('imap-count-biomed').textContent = uniqueBio;
+
+        renderMap(allMapRows);
+        renderTable(allMapRows);
+      } catch (e) {
+        document.getElementById('nodeMap').innerHTML = `<div class="empty-state"><span class="emoji">⚠️</span>${e.message}</div>`;
+        console.error(e);
+      }
+    }
+
+    function getFilteredRows() {
+      const query = (document.getElementById('imapSearch')?.value || '').toLowerCase();
+      return allMapRows.filter(r => {
+        const sysMatch = activeSystem === 'all' || r.system === activeSystem;
+        const textMatch = !query ||
+          r.namTerm.toLowerCase().includes(query) ||
+          r.namCode.toLowerCase().includes(query) ||
+          r.tm2Code.toLowerCase().includes(query) ||
+          r.tm2Disp.toLowerCase().includes(query) ||
+          r.bioCode.toLowerCase().includes(query) ||
+          r.bioDisp.toLowerCase().includes(query) ||
+          r.def.toLowerCase().includes(query);
+        return sysMatch && textMatch;
+      });
+    }
+
+    function filterSystem(sys, btn) {
+      activeSystem = sys;
+      document.querySelectorAll('.imap-filter-btn').forEach(b => {
+        b.classList.remove('active');
+        if (b.id === 'sys-siddha') b.classList.remove('active');
+      });
+      btn.classList.add('active');
+      if (btn.classList.contains('teal')) btn.classList.add('active');
+      filterMap();
+    }
+
+    function filterMap() {
+      const rows = getFilteredRows();
+      renderMap(rows);
+      renderTable(rows);
+    }
+
+    function renderMap(rows) {
+      const container = document.getElementById('nodeMap');
+      if (!rows.length) {
+        container.innerHTML = `<div class="empty-state"><span class="emoji">🔍</span>No concepts match.</div>`;
+        return;
+      }
+
+      const sysColors = { Ayurveda: 'amber', Siddha: 'teal', Unani: 'purple' };
+
+      // Build 3 columns: NAMASTE | TM2 | Biomedicine
+      const leftHTML = rows.map((r, i) => `
+    <div class="node namaste-node" id="nnode-${i}" onclick="showDetail(${i})" title="${r.def || r.namTerm}">
+      <span class="node-code">${r.namCode}</span>
+      <span class="node-label">${r.namTerm}</span>
+      <div style="margin-top:5px">
+        <span class="system-tag ${r.system.toLowerCase()}">${r.system}</span>
+      </div>
+    </div>
+  `).join('');
+
+      const midHTML = rows.map((r, i) => `
+    <div class="node tm2-node" id="tnode-${i}" onclick="showDetail(${i})" title="${r.tm2Disp}">
+      <span class="node-code">${r.tm2Code}</span>
+      <span class="node-label">${r.tm2Disp}</span>
+    </div>
+  `).join('');
+
+      const rightHTML = rows.map((r, i) => `
+    <div class="node biomed-node" id="bnode-${i}" onclick="showDetail(${i})" title="${r.bioDisp}">
+      <span class="node-code">${r.bioCode}</span>
+      <span class="node-label">${r.bioDisp}</span>
+    </div>
+  `).join('');
+
+      container.innerHTML = `
+    <div class="node-col">
+      <div class="node-col-header">🌿 NAMASTE (${rows.length})</div>
+      ${leftHTML}
+    </div>
+    <div class="connectors" id="connectors-left"></div>
+    <div class="node-col">
+      <div class="node-col-header" style="color:var(--amber)">⟶ ICD-11 TM2</div>
+      ${midHTML}
+    </div>
+    <div class="connectors" id="connectors-right"></div>
+    <div class="node-col">
+      <div class="node-col-header" style="color:var(--teal)">⟶ ICD-11 Biomedicine</div>
+      ${rightHTML}
+    </div>
+  `;
+
+      // Draw SVG arrows after render
+      setTimeout(() => drawArrows(rows), 50);
+      container._rows = rows;
+    }
+
+    function drawArrows(rows) {
+      // Simple visual arrows using CSS pseudo-elements aren't enough for diagonal lines
+      // We draw them with absolute-positioned divs instead for simplicity
+      // The node-map uses flexbox, so we just show ⟶ column headers
+      // For real SVG arrow drawing we'd need getBoundingClientRect relative to container
+      // This gives a clean look already.
+    }
+
+    function showDetail(idx) {
+      const rows = document.getElementById('nodeMap')._rows || allMapRows;
+      const r = rows[idx];
+      if (!r) return;
+
+      // Highlight selected nodes
+      rows.forEach((_, i) => {
+        ['nnode', 'tnode', 'bnode'].forEach(prefix => {
+          const el = document.getElementById(prefix + '-' + i);
+          if (el) el.classList.remove('highlighted');
+        });
+      });
+      ['nnode', 'tnode', 'bnode'].forEach(prefix => {
+        const el = document.getElementById(prefix + '-' + idx);
+        if (el) el.classList.add('highlighted');
+      });
+
+      document.getElementById('detailTitle').textContent = `${r.namTerm} — Full Mapping`;
+      document.getElementById('detailGrid').innerHTML = `
+    <div class="detail-block">
+      <h4>NAMASTE</h4>
+      <div class="detail-val">${r.namTerm} <span style="font-size:11px;font-weight:400;color:var(--muted)">${r.namCode}</span></div>
+      <div class="detail-sub">${r.def || 'No definition available'}</div>
+      <div style="margin-top:8px"><span class="system-tag ${r.system.toLowerCase()}">${r.system}</span></div>
+    </div>
+    <div class="detail-block">
+      <h4>ICD-11 TM2 (Chapter 26)</h4>
+      <div class="detail-val"><span class="cmap-code tm2">${r.tm2Code}</span></div>
+      <div class="detail-sub" style="margin-top:8px">${r.tm2Disp}</div>
+    </div>
+    <div class="detail-block">
+      <h4>ICD-11 Biomedicine</h4>
+      <div class="detail-val"><span class="cmap-code biomed">${r.bioCode}</span></div>
+      <div class="detail-sub" style="margin-top:8px">${r.bioDisp}</div>
+    </div>
+    <div class="detail-block">
+      <h4>Mapping Metadata</h4>
+      <div class="detail-sub"><b>Publisher:</b> Ministry of Ayush, Govt. of India</div>
+      <div class="detail-sub"><b>CodeSystem Version:</b> 2026.1</div>
+      <div class="detail-sub"><b>Equivalence:</b> <span style="color:var(--amber)">${r.equiv}</span></div>
+    </div>
+  `;
+      document.getElementById('detailEquiv').innerHTML = `
+    <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+      <div style="text-align:center;min-width:140px">
+        <div class="cmap-code namaste" style="padding:8px 12px;font-size:12px">${r.namCode}</div>
+        <div style="margin-top:6px;font-size:12px;color:var(--muted)">${r.namTerm}</div>
+      </div>
+      <div style="font-size:20px;color:var(--amber)">⟶</div>
+      <div style="text-align:center;min-width:140px">
+        <div class="cmap-code tm2" style="padding:8px 12px;font-size:12px">${r.tm2Code}</div>
+        <div style="margin-top:6px;font-size:12px;color:var(--muted)">${r.tm2Disp}</div>
+      </div>
+      <div style="font-size:20px;color:var(--teal)">⟶</div>
+      <div style="text-align:center;min-width:140px">
+        <div class="cmap-code biomed" style="padding:8px 12px;font-size:12px">${r.bioCode}</div>
+        <div style="margin-top:6px;font-size:12px;color:var(--muted)">${r.bioDisp}</div>
+      </div>
+    </div>
+    <div style="margin-top:12px;font-size:11.5px;color:var(--muted);line-height:1.6">
+      ⚠️ Equivalence is <strong style="color:var(--warn)">relatedto</strong>, not <em>equivalent</em>. 
+      WHO ICD-11 TM2 double-coding guidance recommends caution: traditional-medicine concepts and 
+      biomedical concepts are rarely a 1:1 clinical match.
+    </div>
+  `;
+      const panel = document.getElementById('mapDetail');
+      panel.classList.add('visible');
+      panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function closeDetail() {
+      document.getElementById('mapDetail').classList.remove('visible');
+      document.querySelectorAll('.node').forEach(n => n.classList.remove('highlighted'));
+    }
+
+    function renderTable(rows) {
+      const tbody = document.getElementById('cmapTableBody');
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state"><span class="emoji">🔍</span>No results.</div></td></tr>`;
+        return;
+      }
+      tbody.innerHTML = rows.map((r, i) => `
+    <tr style="cursor:pointer;animation:fadeIn 0.25s ease ${i * 0.04}s both" onclick="navigate('imap');showDetail(${allMapRows.indexOf(r)})">
+      <td><span class="cmap-code namaste">${r.namCode}</span></td>
+      <td style="font-weight:600">${r.namTerm}</td>
+      <td><span class="system-tag ${r.system.toLowerCase()}">${r.system}</span></td>
+      <td><span class="cmap-code tm2">${r.tm2Code}</span></td>
+      <td style="color:var(--muted);font-size:12px">${r.tm2Disp}</td>
+      <td><span class="cmap-code biomed">${r.bioCode}</span></td>
+      <td style="color:var(--muted);font-size:12px">${r.bioDisp}</td>
+      <td><span class="equiv-badge">↔ ${r.equiv}</span></td>
+    </tr>
+  `).join('');
+    }
+
+    /* ============================================================
+       AUDIT TRAIL
+       ============================================================ */
+    async function loadAudit() {
+      if (!TOKEN) { document.getElementById('auditList').innerHTML = `<div class="empty-state"><span class="emoji">🔒</span>Sign in first.</div>`; return; }
+      const container = document.getElementById('auditList');
+      container.innerHTML = `<div class="loading-row"><div class="spinner"></div> Loading audit log…</div>`;
+      try {
+        const res = await fetch(`${BASE}/audit?limit=50`, { headers: authHeaders() });
+        if (!res.ok) { container.innerHTML = `<div class="empty-state"><span class="emoji">⚠️</span>Error ${res.status}</div>`; return; }
+        const data = await res.json();
+        if (!data.entries.length) { container.innerHTML = `<div class="empty-state"><span class="emoji">📭</span>No audit entries yet.</div>`; return; }
+        const actionColors = { approve: 'var(--teal)', reject: 'var(--red)', search: 'var(--muted)', 'ai-extract': 'var(--amber)', 'submit-review': 'var(--warn)', create: 'var(--teal)', read: 'var(--muted)', translate: 'var(--amber)' };
+        container.innerHTML = data.entries.slice().reverse().map((e, i) => `
+      <div class="result-item" style="animation:fadeIn 0.25s ease ${i * 0.03}s both">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+          <div style="display:flex;align-items:center;gap:10px">
+            <span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:4px;background:var(--dark-4);color:${actionColors[e.action] || 'var(--muted)'};">${e.action || '—'}</span>
+            <span style="font-size:13px;font-weight:600">${e.resourceType || ''}${e.resourceId ? ' · ' + e.resourceId : ''}</span>
+          </div>
+          <span style="font-size:11px;color:var(--muted);white-space:nowrap">${e.timestamp ? new Date(e.timestamp).toLocaleString() : '—'}</span>
+        </div>
+        <div style="margin-top:6px;font-size:12px;color:var(--muted)">by <strong style="color:var(--text)">${e.sub || '?'}</strong>${e.detail ? ' — ' + e.detail : ''}</div>
+      </div>
+    `).join('');
+      } catch (e) { container.innerHTML = `<div class="empty-state"><span class="emoji">⚠️</span>${e.message}</div>`; }
+    }
+
+    /* ============================================================
+       INIT
+       ============================================================ */
+    loadDashboard();
+  </script>
+</body>
+
+</html>

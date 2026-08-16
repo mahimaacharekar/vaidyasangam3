@@ -1,0 +1,98 @@
+{
+  "TM2-DA90": {
+    "title": "Digestive fire disorder (Ayurveda)",
+    "chapter": "26-TM2",
+    "uri": "http://id.who.int/icd/release/11/mms/TM2-DA90",
+    "lastSynced": "2026-08-15T11:47:46Z"
+  },
+  "DA42": {
+    "title": "Gastro-oesophageal reflux disease",
+    "chapter": "biomedicine",
+    "uri": "http://id.who.int/icd/release/11/mms/DA42",
+    "lastSynced": "2026-08-15T11:47:46Z"
+  },
+  "TM2-DA91": {
+    "title": "Grahani pattern - digestive disharmony",
+    "chapter": "26-TM2",
+    "uri": "http://id.who.int/icd/release/11/mms/TM2-DA91",
+    "lastSynced": "2026-08-15T11:47:46Z"
+  },
+  "DD91": {
+    "title": "Irritable bowel syndrome",
+    "chapter": "biomedicine",
+    "uri": "http://id.who.int/icd/release/11/mms/DD91",
+    "lastSynced": "2026-08-15T11:47:46Z"
+  },
+  "TM2-CA02": {
+    "title": "Kapha-vata cough pattern",
+    "chapter": "26-TM2",
+    "uri": "http://id.who.int/icd/release/11/mms/TM2-CA02",
+    "lastSynced": "2026-08-15T11:47:46Z"
+  },
+  "CA08": {
+    "title": "Cough",
+    "chapter": "biomedicine",
+    "uri": "http://id.who.int/icd/release/11/mms/CA08",
+    "lastSynced": "2026-08-15T11:47:46Z"
+  },
+  "TM2-5A12": {
+    "title": "Prameha - urinary disorder pattern",
+    "chapter": "26-TM2",
+    "uri": "http://id.who.int/icd/release/11/mms/TM2-5A12",
+    "lastSynced": "2026-08-15T11:47:46Z"
+  },
+  "5A11": {
+    "title": "Type 2 diabetes mellitus",
+    "chapter": "biomedicine",
+    "uri": "http://id.who.int/icd/release/11/mms/5A11",
+    "lastSynced": "2026-08-15T11:47:46Z"
+  },
+  "TM2-FA20": {
+    "title": "Vatha joint disorder pattern",
+    "chapter": "26-TM2",
+    "uri": "http://id.who.int/icd/release/11/mms/TM2-FA20",
+    "lastSynced": "2026-08-15T11:47:46Z"
+  },
+  "FA20": {
+    "title": "Gout",
+    "chapter": "biomedicine",
+    "uri": "http://id.who.int/icd/release/11/mms/FA20",
+    "lastSynced": "2026-08-15T11:47:46Z"
+  },
+  "TM2-CA23": {
+    "title": "Vali-azhal respiratory pattern",
+    "chapter": "26-TM2",
+    "uri": "http://id.who.int/icd/release/11/mms/TM2-CA23",
+    "lastSynced": "2026-08-15T11:47:46Z"
+  },
+  "CA23": {
+    "title": "Asthma",
+    "chapter": "biomedicine",
+    "uri": "http://id.who.int/icd/release/11/mms/CA23",
+    "lastSynced": "2026-08-15T11:47:46Z"
+  },
+  "TM2-CA03": {
+    "title": "Balgami nazla pattern",
+    "chapter": "26-TM2",
+    "uri": "http://id.who.int/icd/release/11/mms/TM2-CA03",
+    "lastSynced": "2026-08-15T11:47:46Z"
+  },
+  "CA00": {
+    "title": "Acute nasopharyngitis (common cold)",
+    "chapter": "biomedicine",
+    "uri": "http://id.who.int/icd/release/11/mms/CA00",
+    "lastSynced": "2026-08-15T11:47:46Z"
+  },
+  "TM2-FA21": {
+    "title": "Su-e-mizaj joint pattern",
+    "chapter": "26-TM2",
+    "uri": "http://id.who.int/icd/release/11/mms/TM2-FA21",
+    "lastSynced": "2026-08-15T11:47:46Z"
+  },
+  "FA25": {
+    "title": "Arthritis, unspecified",
+    "chapter": "biomedicine",
+    "uri": "http://id.who.int/icd/release/11/mms/FA25",
+    "lastSynced": "2026-08-15T11:47:46Z"
+  }
+}
