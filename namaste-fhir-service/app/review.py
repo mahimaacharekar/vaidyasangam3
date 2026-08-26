@@ -20,7 +20,7 @@ import json
 import os
 import uuid
 import datetime
-import safety
+from app import safety
 
 DATA_DIR = os.path.join(os.path.dirname(__file__), "..", "data")
 REVIEWS_PATH = os.path.join(DATA_DIR, "reviews.json")

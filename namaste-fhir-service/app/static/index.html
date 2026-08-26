@@ -1772,68 +1772,202 @@
     /* ============================================================
        DASHBOARD
        ============================================================ */
-    async function loadDashboard() {
-      try {
-        const res = await fetch(`${BASE}/`);
-        const data = await res.json();
-        document.getElementById('stat-concepts-val').textContent = data.namaste_concepts ?? '—';
-        document.getElementById('stat-tm2-val').textContent = data.namaste_concepts ?? '—';
-        document.getElementById('stat-biomed-val').textContent = data.namaste_concepts ?? '—';
+   async function loadDashboard() {
+  const systemsContainer = document.getElementById('systems-breakdown');
+  const endpointsContainer = document.getElementById('endpoints-list');
 
-        const pbTm2 = document.getElementById('pb-tm2');
-        const pbBio = document.getElementById('pb-bio');
-        setTimeout(() => { pbTm2.style.width = '100%'; pbBio.style.width = '100%'; }, 100);
+  try {
+    // ------------------------------------------------------------
+    // 1. Load CodeSystem directly
+    // ------------------------------------------------------------
+    const csRes = await fetch(`${BASE}/fhir/CodeSystem/namaste`);
 
-        // Endpoints
-        const epContainer = document.getElementById('endpoints-list');
-        epContainer.innerHTML = data.endpoints.map(ep => `
-      <div style="background:var(--dark-3);border:1px solid var(--dark-4);border-radius:8px;padding:10px 12px">
-        <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--amber)">${ep}</div>
-      </div>
-    `).join('');
-
-        // Load CodeSystem for system breakdown
-        const csRes = await fetch(`${BASE}/fhir/CodeSystem/namaste`);
-        const csData = await csRes.json();
-        ROWS = csData.concept || [];
-
-        const sysCounts = {};
-        csData.concept?.forEach(c => {
-          const sys = c.property?.find(p => p.code === 'system')?.valueString || 'Unknown';
-          sysCounts[sys] = (sysCounts[sys] || 0) + 1;
-        });
-
-        const total = csData.count || 1;
-        const sysColors = { Ayurveda: 'amber', Siddha: 'teal', Unani: '#9D8FD6' };
-        const sysEmoji = { Ayurveda: '🌿', Siddha: '⚕️', Unani: '☾' };
-
-        document.getElementById('systems-breakdown').innerHTML = Object.entries(sysCounts).map(([sys, cnt]) => {
-          const pct = Math.round(cnt / total * 100);
-          const col = sys === 'Ayurveda' ? 'var(--amber)' : sys === 'Siddha' ? 'var(--teal)' : '#9D8FD6';
-          return `
-        <div style="margin-bottom:16px">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-            <span style="font-size:13.5px;font-weight:600">${sysEmoji[sys] || '•'} ${sys}</span>
-            <span style="font-size:12px;color:var(--muted)">${cnt} concept${cnt > 1 ? 's' : ''} · ${pct}%</span>
-          </div>
-          <div class="progress-bar">
-            <div class="progress-fill" style="width:0%;background:${col}" id="pb-${sys}"></div>
-          </div>
-        </div>
-      `;
-        }).join('');
-        setTimeout(() => {
-          Object.entries(sysCounts).forEach(([sys, cnt]) => {
-            const pct = Math.round(cnt / total * 100);
-            const el = document.getElementById('pb-' + sys);
-            if (el) el.style.width = pct + '%';
-          });
-        }, 150);
-      } catch (e) {
-        console.error(e);
-      }
+    if (!csRes.ok) {
+      throw new Error(`CodeSystem request failed: HTTP ${csRes.status}`);
     }
 
+    const csData = await csRes.json();
+
+    ROWS = csData.concept || [];
+
+    const total = csData.count || ROWS.length || 0;
+
+    // Update dashboard numbers
+    document.getElementById('stat-concepts-val').textContent = total;
+    document.getElementById('stat-tm2-val').textContent = total;
+    document.getElementById('stat-biomed-val').textContent = total;
+
+    // Progress bars
+    const pbTm2 = document.getElementById('pb-tm2');
+    const pbBio = document.getElementById('pb-bio');
+
+    if (pbTm2) pbTm2.style.width = '100%';
+    if (pbBio) pbBio.style.width = '100%';
+
+    // ------------------------------------------------------------
+    // 2. Traditional Systems breakdown
+    // ------------------------------------------------------------
+    const sysCounts = {};
+
+    ROWS.forEach(c => {
+      const property = c.property || [];
+
+      const systemProperty = property.find(
+        p => p.code === 'system'
+      );
+
+      const system =
+        systemProperty?.valueString ||
+        c.system ||
+        'Unknown';
+
+      sysCounts[system] = (sysCounts[system] || 0) + 1;
+    });
+
+    if (Object.keys(sysCounts).length === 0) {
+      systemsContainer.innerHTML = `
+        <div class="empty-state">
+          <span class="emoji">ℹ️</span>
+          No traditional-system data available.
+        </div>
+      `;
+    } else {
+      const sysEmoji = {
+        Ayurveda: '🌿',
+        Siddha: '⚕️',
+        Unani: '☾'
+      };
+
+      systemsContainer.innerHTML =
+        Object.entries(sysCounts)
+          .map(([system, count]) => {
+
+            const percentage =
+              total > 0
+                ? Math.round((count / total) * 100)
+                : 0;
+
+            const emoji =
+              sysEmoji[system] || '•';
+
+            return `
+              <div style="margin-bottom:16px">
+
+                <div style="
+                  display:flex;
+                  justify-content:space-between;
+                  align-items:center;
+                  margin-bottom:6px;
+                ">
+                  <span style="
+                    font-size:13.5px;
+                    font-weight:600;
+                  ">
+                    ${emoji} ${system}
+                  </span>
+
+                  <span style="
+                    font-size:12px;
+                    color:var(--muted);
+                  ">
+                    ${count} concept${count !== 1 ? 's' : ''}
+                    · ${percentage}%
+                  </span>
+                </div>
+
+                <div class="progress-bar">
+                  <div
+                    class="progress-fill"
+                    style="width:${percentage}%"
+                  ></div>
+                </div>
+
+              </div>
+            `;
+          })
+          .join('');
+    }
+
+    // ------------------------------------------------------------
+    // 3. Service Endpoints
+    // ------------------------------------------------------------
+    // We don't depend on the "/" endpoint anymore.
+    // Keep the list directly in the frontend so one failed
+    // metadata request cannot break the dashboard.
+
+    const endpoints = [
+      'GET  /auth/demo-token',
+      'GET  /fhir/CodeSystem/namaste',
+      'GET  /fhir/ConceptMap/namaste-to-icd11-tm2',
+      'GET  /fhir/ConceptMap/namaste-to-icd11-biomedicine',
+      'GET  /ValueSet/$expand?filter=',
+      'POST /ConceptMap/$translate',
+      'POST /ai/extract-concepts',
+      'POST /fhir/Bundle',
+      'POST /review/submit',
+      'GET  /review?status=pending',
+      'POST /review/{id}/approve',
+      'POST /review/{id}/reject',
+      'GET  /patient/{patient_ref}/problem-list',
+      'POST /safety/validate',
+      'GET  /audit'
+    ];
+
+    endpointsContainer.innerHTML = endpoints
+      .map(endpoint => {
+
+        const parts = endpoint.split(' ');
+        const method = parts[0];
+        const path = parts.slice(1).join(' ');
+
+        return `
+          <div style="
+            background:var(--dark-3);
+            border:1px solid var(--dark-4);
+            border-radius:8px;
+            padding:10px 12px;
+          ">
+
+            <div style="
+              font-family:'JetBrains Mono',monospace;
+              font-size:11px;
+              color:var(--amber);
+            ">
+              <strong>${method}</strong> ${path}
+            </div>
+
+          </div>
+        `;
+      })
+      .join('');
+
+  } catch (error) {
+
+    console.error('Dashboard loading error:', error);
+
+    // Never leave the user stuck on "Loading..."
+    systemsContainer.innerHTML = `
+      <div class="empty-state">
+        <span class="emoji">⚠️</span>
+        Failed to load NAMASTE data.
+        <div style="
+          margin-top:8px;
+          font-size:11px;
+          color:var(--muted);
+        ">
+          ${error.message}
+        </div>
+      </div>
+    `;
+
+    endpointsContainer.innerHTML = `
+      <div class="empty-state">
+        <span class="emoji">⚠️</span>
+        Service endpoint information unavailable.
+      </div>
+    `;
+  }
+}
     /* ============================================================
        AI COPILOT
        ============================================================ */

@@ -102,3 +102,5 @@ def validate_conditions(conditions: List[Dict]) -> Dict:
 
     issues["hasIssues"] = bool(issues["duplicates"] or issues["missingInfo"] or issues["ambiguous"])
     return issues
+
+

@@ -31,7 +31,7 @@ import os
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
-from terminology_builder import load_namaste_csv
+from app.terminology_builder import load_namaste_csv
 
 CSV_PATH = os.path.join(os.path.dirname(__file__), "..", "data", "namaste_sample.csv")
 
